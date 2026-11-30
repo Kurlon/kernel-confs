@@ -1,4 +1,4 @@
-# $NetBSD: NET4501,v 1.105 2021/01/21 06:51:55 nia Exp $
+# $NetBSD: NET4501,v 1.106 2024/01/29 18:27:13 christos Exp $
 #
 # NET4501 -- kernel configuration for a Soekris Engineering net4501
 # single-board computer.
@@ -10,14 +10,15 @@ include 	"arch/i386/conf/std.i386"
 
 #options 	INCLUDE_CONFIG_FILE	# embed config file in kernel binary
 
-#ident 		"NET4501_FAST-$Revision: 1.105 $"
+#ident 		"NET4501-$Revision: 1.106 $"
 
 maxusers	16		# estimated number of users
 
 # AMD Elan SC520's timer runs at a different frequency
 options 	TIMER_FREQ=1189200
 
-makeoptions	COPTS="-Os"
+# -Os saves approximately 700k, -O2 should be 'quicker'?
+makeoptions	COPTS="-O2"
 
 # CPU-related options.
 #options 	USER_LDT	# user-settable LDT; used by WINE
@@ -26,6 +27,9 @@ makeoptions	COPTS="-Os"
 
 # delay between "rebooting ..." message and hardware reset, in milliseconds
 #options 	CPURESET_DELAY=2000
+
+# Slow 486, AES encrypting swap over NFS is not fast...
+options		VMSWAP_DEFAULT_PLAINTEXT
 
 # This option allows you to force a serial console at the specified
 # I/O address.   see console(4) for details.
@@ -49,7 +53,7 @@ options 	INSECURE	# disable kernel security levels
 options 	RTC_OFFSET=0	# hardware clock is this many mins. west of GMT
 options 	NTP		# NTP phase/frequency locked loop
 
-#options 	KTRACE		# system call tracing via ktrace(1)
+options 	KTRACE		# system call tracing via ktrace(1)
 
 options 	SYSVMSG		# System V-like message queues
 options 	SYSVSEM		# System V-like semaphores
@@ -107,12 +111,9 @@ file-system	PTYFS		# /dev/pts/N support
 #options 	QUOTA2		# new, in-filesystem UFS quotas
 #options 	DISKLABEL_EI	# disklabel Endian Independent support
 #options 	FFS_EI		# FFS Endian Independent support
-options         WAPBL
-#options         UFS_DIRHASH
 #options 	FFS_NO_SNAPSHOT	# No FFS snapshot support
+options		WAPBL
 #options 	NFSSERVER	# Network File System server
-#options 	EXT2FS_SYSTEM_FLAGS # makes ext2fs file flags (append and
-				# immutable) behave as system flags.
 
 # Networking options
 options 	GATEWAY		# packet forwarding
@@ -162,8 +163,8 @@ pci*	at elansc? bus ?
 
 # PCI bridges
 elansc* at mainbus? bus ?			# Elan SC520 System Controller
-#elanpar*	at elansc?			# Programmable Address Regions
-#elanpex*	at elansc?			# PCI Exception Instrumentation
+elanpar*	at elansc?			# Programmable Address Regions
+elanpex*	at elansc?			# PCI Exception Instrumentation
 gpio*		at elansc?
 #gpioow* 	at gpio? offset 6 mask 0x1	# 1-wire bus bitbanging via gpio
 #onewire*	at gpioow?
@@ -219,7 +220,7 @@ wd*	at atabus? drive ? flags 0x0000
 # Network Interfaces
 
 # PCI network interfaces
-ath*	at pci? dev ? function ?	# Atheros 5210/5211/5212 802.11
+#ath*	at pci? dev ? function ?	# Atheros 5210/5211/5212 802.11
 #ipw*	at pci? dev ? function ?	# Intel PRO/Wireless 2100
 #iwi*	at pci? dev ? function ?	# Intel PRO/Wireless 2200BG
 sip*	at pci? dev ? function ?	# SiS 900/DP83815 Ethernet
